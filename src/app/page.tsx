@@ -64,11 +64,24 @@ export default function StudentCrudPage() {
   }, []);
 
   useEffect(() => {
-    if (session) {
-      fetchStudents();
-    } else {
-      setStudents([]);
-    }
+    if (!session) return;
+    let cancelled = false;
+    (async () => {
+      const { data, error: fetchError } = await supabase
+        .from('student')
+        .select('*')
+        .order('sid', { ascending: true });
+      if (cancelled) return;
+      if (fetchError) {
+        setError(fetchError.message);
+      } else {
+        setStudents(data || []);
+      }
+      setLoading(false);
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, [session]);
 
   const handleAuthSubmit = async (e: React.FormEvent) => {
@@ -103,6 +116,7 @@ export default function StudentCrudPage() {
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
+    setStudents([]);
   };
 
   const openCreateModal = () => {
