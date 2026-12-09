@@ -39,7 +39,7 @@ jobs:
   deploy:
     name: Deploy to Vercel
     needs: ci
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push' && secrets.VERCEL_TOKEN != ''
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     runs-on: ubuntu-latest
 
     steps:
@@ -47,6 +47,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Deploy to Vercel Production
+        if: ${{ secrets.VERCEL_TOKEN != '' }}
         uses: amondnet/vercel-action@v25
         with:
           vercel-token: ${{ secrets.VERCEL_TOKEN }}
